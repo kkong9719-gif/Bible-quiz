@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026-27 Awana Bible Quiz 윙러너</title>
+  <style>
+    :root {
+      --primary: #d92525;
+      --primary-dark: #b01b1b;
+      --secondary: #1e293b;
+      --accent: #f59e0b;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      min-height: 100vh;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #991b1b 100%);
+      color: #fff;
+      padding: 26px 20px 30px;
+      text-align: center;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 4px 12px rgba(217, 37, 37, 0.25);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 14px;
+      opacity: 0.92;
+      font-weight: 400;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .set-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      width: 100%;
+    }
+
+    .set-btn:hover, .set-btn:active {
+      border-color: var(--primary);
+      background: #fff5f5;
+      transform: translateY(-2px);
+    }
+
+    .set-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .set-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .set-info strong {
+      display: block;
+      font-size: 17px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .set-info span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .set-arrow {
+      font-size: 16px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .notice-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 13.5px;
+      color: #475569;
+      text-align: center;
+      margin-top: auto;
+      line-height: 1.6;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .quiz-tag {
+      background: #fee2e2;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .quiz-tag.retry-mode {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 5%;
+      transition: width 0.3s ease;
+    }
+
+    .q-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .q-type {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 15px 16px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #fff5f5;
+      color: var(--primary-dark);
+    }
+
+    .opt-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .opt-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-prev {
+      background: #e5e7eb;
+      color: #374151;
+      flex: 0.4;
+    }
+
+    .btn-next {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-next:disabled {
+      background: #fca5a5;
+      cursor: not-allowed;
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, var(--secondary) 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .score-label {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .score-big {
+      font-size: 44px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .score-sub {
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .btn-retry {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-home {
+      width: 100%;
+      padding: 14px;
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .review-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--secondary);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .review-item.is-correct {
+      border-left: 5px solid var(--correct);
+    }
+
+    .review-item.is-wrong {
+      border-left: 5px solid var(--wrong);
+      background: #fef2f2;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .badge-ok { color: var(--correct); }
+    .badge-no { color: var(--wrong); }
+
+    .review-q {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .review-ans {
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .review-ans p {
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="badge">AWANA BIBLE QUIZ</div>
+    <h1>2026-27 Awana Bible Quiz 윙러너</h1>
+    <p>말씀을 읽고, 기억하고, 믿음으로 자라나요!</p>
+  </header>
+
+  <main>
+    <div id="home-screen" class="screen active">
+      <div class="section-title">퀴즈 세트를 선택하세요</div>
+      <div class="set-list">
+        <button type="button" class="set-btn" data-set="1">
+          <div class="set-btn-left">
+            <div class="set-num">1</div>
+            <div class="set-info">
+              <strong>1세트 · 20문제</strong>
+              <span>기본 성구 빈칸 &amp; 장절 찾기</span>
+            </div>
+          </div>
+          <span class="set-arrow">풀기 →</span>
+        </button>
+
+        <button type="button" class="set-btn" data-set="2">
+          <div class="set-btn-left">
+            <div class="set-num">2</div>
+            <div class="set-info">
+              <strong>2세트 · 20문제</strong>
+              <span>단어 뜻 풀이 &amp; 말씀 이어가기</span>
+            </div>
+          </div>
+          <span class="set-arrow">풀기 →</span>
+        </button>
+
+        <button type="button" class="set-btn" data-set="3">
+          <div class="set-btn-left">
+            <div class="set-num">3</div>
+            <div class="set-info">
+              <strong>3세트 · 20문제</strong>
+              <span>SPARKS · 신약27권 · 종합 실전</span>
+            </div>
+          </div>
+          <span class="set-arrow">풀기 →</span>
+        </button>
+      </div>
+
+      <div class="notice-box">
+        각 세트는 <strong>20문제</strong>이며, 문제를 모두 푼 뒤<br />
+        <strong>점수와 정답 확인</strong> 및 <strong>틀린 문제 다시 풀기</strong>가 가능해요!
+      </div>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+      <div class="quiz-top">
+        <span id="current-set-label" class="quiz-tag">1세트</span>
+        <span id="question-counter">1 / 20</span>
+      </div>
+
+      <div class="progress-bar-bg">
+        <div id="progress-fill" class="progress-bar-fill"></div>
+      </div>
+
+      <div class="q-card">
+        <div id="q-type" class="q-type">Q1. 성구 빈칸</div>
+        <div id="q-text" class="q-text">문제가 표시됩니다.</div>
+      </div>
+
+      <div id="options-list" class="options-list"></div>
+
+      <div class="nav-btns">
+        <button type="button" id="prev-btn" class="btn btn-prev">이전</button>
+        <button type="button" id="next-btn" class="btn btn-next" disabled>다음 문제</button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+      <div class="score-card">
+        <div id="result-set-info" class="score-label">1세트 결과</div>
+        <div id="result-score" class="score-big">100점</div>
+        <div id="result-detail" class="score-sub">총 20문제 중 20문제를 맞혔어요!</div>
+      </div>
+
+      <div class="action-group">
+        <button type="button" id="retry-wrong-btn" class="btn-retry" style="display:none;">
+          🔄 틀린 문제만 다시 풀기
+        </button>
+        <button type="button" id="home-btn" class="btn-home">다른 세트 선택하기</button>
+      </div>
+
+      <div class="review-title">📋 문항별 정답 및 오답 확인</div>
+      <div id="review-list" class="review-list"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const quizData = {
+    1: [
+      { type: "성구 빈칸", q: "요한복음 3장 16절: 하나님이 세상을 이처럼 사랑하사 (   )를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라", options: ["독생자", "구주", "선지자", "율법"], answer: 0 },
+      { type: "성구 빈칸", q: "요한1서 4장 14절: 아버지가 아들을 세상의 (   )로 보내신 것을...", options: ["구주", "왕", "목자", "제사장"], answer: 0 },
+      { type: "성구 빈칸", q: "시편 147편 5절: 우리 주는 위대하시며 (   )이 많으시며...", options: ["능력", "지혜", "사랑", "은혜"], answer: 0 },
+      { type: "성구 빈칸", q: "고린도전서 15장 3절: ...성경대로 그리스도께서 우리 (   )를 위하여 죽으시고", options: ["죄", "영광", "생명", "나라"], answer: 0 },
+      { type: "성구 빈칸", q: "고린도전서 15장 4절: 장사 지낸 바 되셨다가 성경대로 (   ) 만에 다시 살아나사", options: ["사흘", "이틀", "나흘", "이레"], answer: 0 },
+      { type: "성구 빈칸", q: "야고보서 2장 10절: 누구든지 온 (   )을 지키다가 그 하나를 범하면 모두 범한 자가 되나니", options: ["율법", "계명", "약속", "말씀"], answer: 0 },
+      { type: "성구 빈칸", q: "사도행전 16장 31절: ...주 예수를 믿으라 그리하면 너와 네 집이 (   )을 받으리라...", options: ["구원", "축복", "영생", "은사"], answer: 0 },
+      { type: "성구 빈칸", q: "요한복음 20장 31절: 오직 이것을 기록함은 너희로 예수께서 하나님의 아들 (   )이심을 믿게 하려 함이요...", options: ["그리스도", "구세주", "선지자", "메시아"], answer: 0 },
+      { type: "성구 빈칸", q: "시편 118편 1절: 여호와께 감사하라 그는 선하시며 그의 (   )이 영원함이로다", options: ["인자하심", "거룩하심", "능력", "사랑하심"], answer: 0 },
+      { type: "성구 빈칸", q: "로마서 6장 23절: 죄의 삯은 (   )이요 하나님의 은사는 그리스도 예수 우리 주 안에 있는 영생이니라", options: ["사망", "멸망", "심판", "고통"], answer: 0 },
+      { type: "성구 빈칸", q: "신명기 6장 5절: 너는 마음을 다하고 뜻을 다하고 (   )을 다하여 네 하나님 여호와를 사랑하라", options: ["힘", "정성", "목숨", "생명"], answer: 0 },
+      { type: "성구 빈칸", q: "시편 96편 2절: 여호와께 노래하여 그의 이름을 송축하며 그의 구원을 날마다 (   )할지어다", options: ["전파", "찬양", "기억", "증언"], answer: 0 },
+      { type: "성구 빈칸", q: "예레미야 32장 27절: 나는 여호와요 모든 (   )의 하나님이라 내게 할 수 없는 일이 있겠느냐", options: ["육체", "민족", "세상", "백성"], answer: 0 },
+      { type: "성구 빈칸", q: "레위기 19장 2절: ...너희는 (   )하라 이는 나 여호와 너희 하나님이 거룩함이니라", options: ["거룩", "정직", "순종", "감사"], answer: 0 },
+      { type: "성구 빈칸", q: "잠언 20장 11절: 비록 아이라도 자기의 동작으로 자기 품행이 청결한 여부와 (   )한 여부를 나타내느니라", options: ["정직", "거룩", "선", "성실"], answer: 0 },
+      { type: "장절 찾기", q: "“하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라”는 어느 말씀인가요?", options: ["요한복음 3장 16절", "요한복음 20장 31절", "요한1서 4장 14절", "로마서 6장 23절"], answer: 0 },
+      { type: "장절 찾기", q: "“장사 지낸 바 되셨다가 성경대로 사흘 만에 다시 살아나사”는 어느 말씀인가요?", options: ["고린도전서 15장 4절", "고린도전서 15장 3절", "사도행전 16장 31절", "요한1서 4장 14절"], answer: 0 },
+      { type: "장절 찾기", q: "“너는 마음을 다하고 뜻을 다하고 힘을 다하여 네 하나님 여호와를 사랑하라”는 어느 말씀인가요?", options: ["신명기 6장 5절", "레위기 19장 2절", "시편 118편 1절", "시편 96편 2절"], answer: 0 },
+      { type: "장절 찾기", q: "“나는 여호와요 모든 육체의 하나님이라 내게 할 수 없는 일이 있겠느냐”는 어느 말씀인가요?", options: ["예레미야 32장 27절", "시편 147편 5절", "잠언 20장 11절", "야고보서 2장 10절"], answer: 0 },
+      { type: "장절 찾기", q: "“죄의 삯은 사망이요 하나님의 은사는 그리스도 예수 우리 주 안에 있는 영생이니라”는 어느 말씀인가요?", options: ["로마서 6장 23절", "고린도전서 15장 3절", "사도행전 16장 31절", "야고보서 2장 10절"], answer: 0 }
+    ],
+    2: [
+      { type: "단어 뜻", q: "요한복음 3장 16절의 ‘세상’은 무슨 뜻인가요?", options: ["모든 사람", "하늘과 땅", "이스라엘 나라", "넓은 바다"], answer: 0 },
+      { type: "단어 뜻", q: "요한복음 3장 16절의 ‘독생자’는 무슨 뜻인가요?", options: ["하나밖에 없는 아들", "가장 먼저 태어난 형", "하나님의 천사", "지혜로운 왕"], answer: 0 },
+      { type: "단어 뜻", q: "요한복음 3장 16절의 ‘멸망’은 무슨 뜻인가요?", options: ["하나님으로부터 영원히 분리됨", "잠시 어려움을 겪음", "다른 나라로 떠남", "병에 걸려 아픔"], answer: 0 },
+      { type: "단어 뜻", q: "요한복음 3장 16절의 ‘영생’은 무슨 뜻인가요?", options: ["영원한 생명", "오래 사는 건강", "많은 재산", "높은 지위"], answer: 0 },
+      { type: "단어 뜻", q: "야고보서 2장 10절의 ‘율법’은 무슨 뜻인가요?", options: ["구약성경에서 하나님이 우리에게 지키라고 주신 규칙", "나라의 왕이 만든 법", "학교에서 정한 약속", "제사장이 입는 옷"], answer: 0 },
+      { type: "단어 뜻", q: "야고보서 2장 10절의 ‘범하다’는 무슨 뜻인가요?", options: ["불순종하다", "잘 기억하다", "열심히 지키다", "다른 사람에게 알리다"], answer: 0 },
+      { type: "단어 뜻", q: "사도행전 16장 31절의 ‘구원받다’는 무슨 뜻인가요?", options: ["내가 지은 죄에 대한 벌을 받지 않고 용서받다", "위험한 곳에서 도망치다", "시험에서 1등을 하다", "건강을 되찾다"], answer: 0 },
+      { type: "단어 뜻", q: "로마서 6장 23절의 ‘죄’는 무슨 뜻인가요?", options: ["그릇된 행동이나 말이나 생각으로 하나님께 불순종하는 것", "실수로 물건을 떨어뜨리는 것", "친구와 다투는 것만 말하는 것", "공부를 못 하는 것"], answer: 0 },
+      { type: "단어 뜻", q: "로마서 6장 23절의 ‘삯’은 무슨 뜻인가요?", options: ["자기가 하는 일을 통해 얻는 것(월급처럼)", "대가 없이 받는 선물", "하나님이 주시는 상급", "가난한 사람에게 주는 돈"], answer: 0 },
+      { type: "단어 뜻", q: "로마서 6장 23절의 ‘사망’은 무슨 뜻인가요?", options: ["이 땅에서 사는 동안 하나님과 떨어져 있다가 나중에는 지옥에서 영원히 떨어져 지내는 것", "잠시 눈을 감고 자는 것", "멀리 여행을 떠나는 것", "기억을 잃어버리는 것"], answer: 0 },
+      { type: "단어 뜻", q: "로마서 6장 23절의 ‘영생’은 무슨 뜻인가요? (6번 단원 기준)", options: ["이 땅에 사는 동안 하나님과 함께 있다가 나중에는 하나님의 나라, 천국에서 영원히 함께 지내는 것", "세상에서 가장 오래 사는 것", "부자가 되어 행복하게 사는 것", "천사가 되어 하늘을 나는 것"], answer: 0 },
+      { type: "단어 뜻", q: "예레미야 32장 27절의 ‘육체’는 무슨 뜻인가요?", options: ["사람", "동물", "자연", "천사"], answer: 0 },
+      { type: "단어 뜻", q: "레위기 19장 2절의 ‘거룩하라’는 무슨 뜻인가요?", options: ["죄가 없다, 하나님이 원하시는 일을 하다", "조용히 기도만 하다", "아무도 만나지 않다", "항상 깨끗이 씻다"], answer: 0 },
+      { type: "성구 연결", q: "“우리 주는 위대하시며...” 다음으로 이어질 말씀은? (시편 147편 5절)", options: ["능력이 많으시며...", "그의 인자하심이 영원함이로다", "그의 이름을 송축하며", "내게 할 수 없는 일이 있겠느냐"], answer: 0 },
+      { type: "성구 연결", q: "“누구든지 온 율법을 지키다가 그 하나를 범하면...” 다음으로 이어질 말씀은? (야고보서 2장 10절)", options: ["모두 범한 자가 되나니", "그리스도께서 우리 죄를 위하여 죽으시고", "너와 네 집이 구원을 받으리라", "이는 나 여호와 너희 하나님이 거룩함이니라"], answer: 0 },
+      { type: "성구 연결", q: "“...주 예수를 믿으라 그리하면...” 다음으로 이어질 말씀은? (사도행전 16장 31절)", options: ["너와 네 집이 구원을 받으리라...", "영생을 얻게 하려 하심이라", "성경대로 사흘 만에 다시 살아나사", "네 하나님 여호와를 사랑하라"], answer: 0 },
+      { type: "성구 연결", q: "“오직 이것을 기록함은 너희로...” 다음으로 이어질 말씀은? (요한복음 20장 31절)", options: ["예수께서 하나님의 아들 그리스도이심을 믿게 하려 함이요...", "하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니", "그의 구원을 날마다 전파할지어다", "자기 품행이 청결한 여부와 정직한 여부를 나타내느니라"], answer: 0 },
+      { type: "성구 연결", q: "“여호와께 감사하라 그는 선하시며...” 다음으로 이어질 말씀은? (시편 118편 1절)", options: ["그의 인자하심이 영원함이로다", "그의 이름을 송축하며", "능력이 많으시며...", "이는 나 여호와 너희 하나님이 거룩함이니라"], answer: 0 },
+      { type: "성구 연결", q: "“여호와께 노래하여 그의 이름을 송축하며...” 다음으로 이어질 말씀은? (시편 96편 2절)", options: ["그의 구원을 날마다 전파할지어다", "그의 인자하심이 영원함이로다", "네 하나님 여호와를 사랑하라", "모든 육체의 하나님이라"], answer: 0 },
+      { type: "성구 연결", q: "“비록 아이라도 자기의 동작으로...” 다음으로 이어질 말씀은? (잠언 20장 11절)", options: ["자기 품행이 청결한 여부와 정직한 여부를 나타내느니라", "너희는 거룩하라 이는 나 여호와 너희 하나님이 거룩함이니라", "모두 범한 자가 되나니", "내게 할 수 없는 일이 있겠느냐"], answer: 0 }
+    ],
+    3: [
+      { type: "SPARKS 약자", q: "SPARKS의 첫 글자 ‘S’가 뜻하는 영어 단어와 뜻은 무엇인가요?", options: ["Savior (세이비어) - 구주", "Saved (세이브드) - 구원받다", "Scriptures (스크립쳐스) - 성경", "Spirit (스피릿) - 성령"], answer: 0 },
+      { type: "SPARKS 약자", q: "SPARKS의 ‘P’가 뜻하는 영어 단어와 성구는 무엇인가요?", options: ["Power (파워) 능력 - 시편 147편 5절", "Power (파워) 능력 - 시편 118편 1절", "Peace (피스) 평화 - 시편 96편 2절", "Praise (프레이즈) 찬양 - 요한1서 4장 14절"], answer: 0 },
+      { type: "SPARKS 약자", q: "SPARKS의 ‘A’가 뜻하는 영어 단어와 성구는 무엇인가요?", options: ["According to the scriptures (어코딩 투 더 스크립쳐스) - 고린도전서 15장 3절", "Again (어게인) 부활 - 고린도전서 15장 4절", "Almighty (올마이티) 전능 - 예레미야 32장 27절", "Always (올웨이즈) 항상 - 시편 118편 1절"], answer: 0 },
+      { type: "SPARKS 약자", q: "SPARKS의 ‘R’이 뜻하는 영어 단어와 뜻은 무엇인가요?", options: ["Rose again (로즈어게인) 부활", "Remember (리멤버) 기억하다", "Righteous (라이쳐스) 의로운", "Redeemer (리디머) 구속자"], answer: 0 },
+      { type: "SPARKS 약자", q: "SPARKS의 ‘K’가 뜻하는 영어 단어와 성구는 무엇인가요?", options: ["Keep (킵) 지키다 - 야고보서 2장 10절", "King (킹) 왕 - 시편 96편 2절", "Know (노우) 알다 - 요한복음 20장 31절", "Kindness (카인드니스) 인자 - 시편 118편 1절"], answer: 0 },
+      { type: "SPARKS 약자", q: "SPARKS의 마지막 ‘S’가 뜻하는 영어 단어와 성구는 무엇인가요?", options: ["Saved (세이브드) 구원받다 - 사도행전 16장 31절", "Savior (세이비어) 구주 - 요한1서 4장 14절", "Scriptures (스크립쳐스) 성경 - 고린도전서 15장 3절", "Sanctify (생티파이) 거룩하다 - 레위기 19장 2절"], answer: 0 },
+      { type: "신약성경 목록", q: "신약성경 27권의 약자 중 ‘빌레몬서’와 ‘빌립보서’의 약자가 바르게 짝지어진 것은?", options: ["빌레몬서 (몬) / 빌립보서 (빌)", "빌레몬서 (빌) / 빌립보서 (몬)", "빌레몬서 (빌레) / 빌립보서 (빌립)", "빌레몬서 (레) / 빌립보서 (립)"], answer: 0 },
+      { type: "신약성경 목록", q: "신약성경 27권의 약자 중 ‘요한1서, 요한2서, 요한3서’의 약자가 바르게 나열된 것은?", options: ["요일, 요이, 요삼", "요1, 요2, 요3", "요한1, 요한2, 요한3", "일요, 이요, 삼요"], answer: 0 },
+      { type: "신약성경 목록", q: "신약성경 27권 중 ‘베드로전서’와 ‘베드로후서’의 약자는 무엇인가요?", options: ["벧전, 벧후", "베전, 베후", "드전, 드후", "전벧, 후벧"], answer: 0 },
+      { type: "신약성경 목록", q: "다음 중 신약성경 약자 연결이 틀린 것은 무엇인가요?", options: ["사도행전 (사)", "데살로니가전서 (살전)", "고린도후서 (고후)", "디모데후서 (딤후)"], answer: 0 },
+      { type: "신약성경 목록", q: "신약성경 27권의 맨 처음 책과 맨 마지막 책의 약자가 바르게 짝지어진 것은?", options: ["마, 계", "마, 유", "막, 계", "요, 계"], answer: 0 },
+      { type: "종합 실전", q: "SPARKS 주제 성구는 어느 말씀인가요?", options: ["요한복음 3장 16절", "요한1서 4장 14절", "로마서 6장 23절", "신명기 6장 5절"], answer: 0 },
+      { type: "종합 실전", q: "고린도전서 15장 3절과 4절이 함께 전하는 복음의 핵심 내용은 무엇인가요?", options: ["그리스도께서 우리 죄를 위하여 죽으시고 성경대로 사흘 만에 다시 살아나심", "누구든지 온 율법을 지키다가 하나를 범하면 모두 범한 자가 됨", "마음을 다하고 뜻을 다하고 힘을 다하여 하나님을 사랑함", "아이라도 자기 동작으로 청결하고 정직한 여부를 나타냄"], answer: 0 },
+      { type: "종합 실전", q: "다음 중 장절과 말씀의 짝이 틀린 것은 무엇인가요?", options: ["레위기 19장 2절 - 여호와께 감사하라 그는 선하시며", "요한1서 4장 14절 - 아버지가 아들을 세상의 구주로 보내신 것을...", "시편 147편 5절 - 우리 주는 위대하시며 능력이 많으시며...", "잠언 20장 11절 - 비록 아이라도 자기의 동작으로"], answer: 0 },
+      { type: "종합 실전", q: "요한복음 20장 31절에서 성경을 기록한 목적은 무엇이라고 말씀하나요?", options: ["예수께서 하나님의 아들 그리스도이심을 믿게 하려 함", "율법의 규칙을 자세히 외우게 하려 함", "이스라엘의 역사를 자랑하려 함", "세상의 지혜를 가르치려 함"], answer: 0 },
+      { type: "종합 실전", q: "다음 빈칸에 들어갈 말이 순서대로 바르게 짝지어진 것은? “너는 ( ㉠ )을 다하고 ( ㉡ )을 다하고 ( ㉢ )을 다하여 네 하나님 여호와를 사랑하라” (신명기 6장 5절)", options: ["㉠ 마음 ㉡ 뜻 ㉢ 힘", "㉠ 힘 ㉡ 마음 ㉢ 정성", "㉠ 뜻 ㉡ 목숨 ㉢ 힘", "㉠ 마음 ㉡ 생각 ㉢ 뜻"], answer: 0 },
+      { type: "종합 실전", q: "하나님께 할 수 없는 일이 없다고 선포하시는 말씀은 어느 구절인가요?", options: ["예레미야 32장 27절", "시편 96편 2절", "시편 118편 1절", "야고보서 2장 10절"], answer: 0 },
+      { type: "종합 실전", q: "우리가 거룩해야 하는 이유(레위기 19장 2절)는 무엇인가요?", options: ["나 여호와 너희 하나님이 거룩하시기 때문", "사람들에게 칭찬을 받기 때문", "율법을 하나도 범하지 않았기 때문", "모든 육체의 하나님이시기 때문"], answer: 0 },
+      { type: "종합 실전", q: "사도행전 16장 31절에서 구원을 받기 위해 해야 할 일은 무엇인가요?", options: ["주 예수를 믿는 것", "온 율법을 다 지키는 것", "날마다 노래하는 것", "모든 동작을 바르게 하는 것"], answer: 0 },
+      { type: "종합 실전", q: "로마서 6장 23절에서 죄의 삯(사망)과 대조되는 하나님의 은사는 무엇인가요?", options: ["그리스도 예수 우리 주 안에 있는 영생", "구약성경의 모든 율법", "이 땅에서의 많은 재물", "사흘 만의 부활"], answer: 0 }
+    ]
+  };
+
+  let currentSet = 1;
+  let activeQuestions = [];
+  let isRetryMode = false;
+  let currentIndex = 0;
+  let userAnswers = [];
+  let lastWrongQuestions = [];
+
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function prepareQuestions(rawList) {
+    return rawList.map(function(item) {
+      const indexedOptions = item.options.map(function(opt, idx) {
+        return { text: opt, isCorrect: idx === item.answer };
+      });
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = indexedOptions[i];
+        indexedOptions[i] = indexedOptions[j];
+        indexedOptions[j] = temp;
+      }
+      return {
+        type: item.type,
+        q: item.q,
+        options: indexedOptions.map(function(o) { return o.text; }),
+        answer: indexedOptions.findIndex(function(o) { return o.isCorrect; })
+      };
+    });
+  }
+
+  function startQuiz(setNumber) {
+    currentSet = setNumber;
+    isRetryMode = false;
+    activeQuestions = prepareQuestions(quizData[setNumber]);
+    currentIndex = 0;
+    userAnswers = new Array(activeQuestions.length).fill(null);
+
+    const tagEl = document.getElementById('current-set-label');
+    tagEl.textContent = currentSet + '세트';
+    tagEl.classList.remove('retry-mode');
+
+    showScreen('quiz-screen');
+    renderQuestion();
+  }
+
+  function startWrongQuiz() {
+    if (lastWrongQuestions.length === 0) return;
+    isRetryMode = true;
+    activeQuestions = prepareQuestions(lastWrongQuestions);
+    currentIndex = 0;
+    userAnswers = new Array(activeQuestions.length).fill(null);
+
+    const tagEl = document.getElementById('current-set-label');
+    tagEl.textContent = currentSet + '세트 · 오답 다시 풀기';
+    tagEl.classList.add('retry-mode');
+
+    showScreen('quiz-screen');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const item = activeQuestions[currentIndex];
+    const total = activeQuestions.length;
+
+    document.getElementById('question-counter').textContent = (currentIndex + 1) + ' / ' + total;
+    document.getElementById('progress-fill').style.width = (((currentIndex + 1) / total) * 100) + '%';
+    document.getElementById('q-type').textContent = 'Q' + (currentIndex + 1) + '. ' + item.type;
+    document.getElementById('q-text').textContent = item.q;
+
+    const optionsList = document.getElementById('options-list');
+    optionsList.innerHTML = '';
+
+    item.options.forEach(function(opt, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn' + (userAnswers[currentIndex] === idx ? ' selected' : '');
+      btn.innerHTML = '<span class="opt-circle">' + (idx + 1) + '</span><span>' + opt + '</span>';
+      btn.addEventListener('click', function() {
+        userAnswers[currentIndex] = idx;
+        renderQuestion();
+      });
+      optionsList.appendChild(btn);
+    });
+
+    document.getElementById('prev-btn').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.disabled = userAnswers[currentIndex] === null;
+    nextBtn.textContent = currentIndex === total - 1 ? '결과 확인하기' : '다음 문제';
+  }
+
+  function showResult() {
+    let correctCount = 0;
+    lastWrongQuestions = [];
+
+    const reviewList = document.getElementById('review-list');
+    reviewList.innerHTML = '';
+
+    activeQuestions.forEach(function(item, idx) {
+      const userAns = userAnswers[idx];
+      const isCorrect = userAns === item.answer;
+      if (isCorrect) {
+        correctCount++;
+      } else {
+        lastWrongQuestions.push(item);
+      }
+
+      const div = document.createElement('div');
+      div.className = 'review-item ' + (isCorrect ? 'is-correct' : 'is-wrong');
+      div.innerHTML =
+        '<div class="review-header">' +
+          '<span>문제 ' + (idx + 1) + ' · ' + item.type + '</span>' +
+          '<span class="' + (isCorrect ? 'badge-ok' : 'badge-no') + '">' + (isCorrect ? '⭕ 정답' : '❌ 오답') + '</span>' +
+        '</div>' +
+        '<div class="review-q">' + item.q + '</div>' +
+        '<div class="review-ans">' +
+          '<p>내가 고른 답: <strong>' + (userAns !== null ? item.options[userAns] : '미선택') + '</strong></p>' +
+          (!isCorrect ? '<p style="color:#16a34a;">정답: <strong>' + item.options[item.answer] + '</strong></p>' : '') +
+        '</div>';
+      reviewList.appendChild(div);
+    });
+
+    const total = activeQuestions.length;
+    const score = Math.round((correctCount / total) * 100);
+
+    document.getElementById('result-set-info').textContent = isRetryMode
+      ? currentSet + '세트 · 오답 다시 풀기 결과'
+      : currentSet + '세트 결과';
+    document.getElementById('result-score').textContent = score + '점';
+    document.getElementById('result-detail').textContent = '총 ' + total + '문제 중 ' + correctCount + '문제를 맞혔어요!';
+
+    const retryBtn = document.getElementById('retry-wrong-btn');
+    if (lastWrongQuestions.length > 0) {
+      retryBtn.style.display = 'block';
+      retryBtn.textContent = '🔄 틀린 문제만 다시 풀기 (' + lastWrongQuestions.length + '문제)';
+    } else {
+      retryBtn.style.display = 'none';
+    }
+
+    showScreen('result-screen');
+  }
+
+  document.querySelectorAll('.set-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const setNum = parseInt(this.getAttribute('data-set'), 10);
+      startQuiz(setNum);
+    });
+  });
+
+  document.getElementById('prev-btn').addEventListener('click', function() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion();
+    }
+  });
+
+  document.getElementById('next-btn').addEventListener('click', function() {
+    if (currentIndex < activeQuestions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  });
+
+  document.getElementById('retry-wrong-btn').addEventListener('click', startWrongQuiz);
+  document.getElementById('home-btn').addEventListener('click', function() {
+    showScreen('home-screen');
+  });
+});
+</script>
+</body>
+</html>
