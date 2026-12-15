@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026-27 Awana Bible Quiz 윙러너 (시편 23편·구약목록)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #d92525;
+      --primary-dark: #b01b1b;
+      --secondary: #1e293b;
+      --accent: #f59e0b;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      min-height: 100vh;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #991b1b 100%);
+      color: #fff;
+      padding: 26px 20px 30px;
+      text-align: center;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 4px 12px rgba(217, 37, 37, 0.25);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 14px;
+      opacity: 0.92;
+      font-weight: 400;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .set-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .set-btn:hover, .set-btn:active {
+      border-color: var(--primary);
+      background: #fff5f5;
+      transform: translateY(-2px);
+    }
+
+    .set-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .set-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .set-info strong {
+      display: block;
+      font-size: 17px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .set-info span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .set-arrow {
+      font-size: 16px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .notice-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 13.5px;
+      color: #475569;
+      text-align: center;
+      margin-top: auto;
+      line-height: 1.6;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .quiz-tag {
+      background: #fee2e2;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .quiz-tag.retry-mode {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 5%;
+      transition: width 0.3s ease;
+    }
+
+    .q-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .q-type {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 15px 16px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #fff5f5;
+      color: var(--primary-dark);
+    }
+
+    .opt-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .opt-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-prev {
+      background: #e5e7eb;
+      color: #374151;
+      flex: 0.4;
+    }
+
+    .btn-next {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-next:disabled {
+      background: #fca5a5;
+      cursor: not-allowed;
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, var(--secondary) 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .score-label {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .score-big {
+      font-size: 44px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .score-sub {
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .btn-retry {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-retry:active {
+      transform: scale(0.99);
+    }
+
+    .btn-home {
+      width: 100%;
+      padding: 14px;
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .review-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--secondary);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .review-item.is-correct {
+      border-left: 5px solid var(--correct);
+    }
+
+    .review-item.is-wrong {
+      border-left: 5px solid var(--wrong);
+      background: #fef2f2;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .badge-ok { color: var(--correct); }
+    .badge-no { color: var(--wrong); }
+
+    .review-q {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .review-ans {
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .review-ans p {
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="badge">AWANA BIBLE QUIZ · PART 2</div>
+    <h1>2026-27 Awana Bible Quiz 윙러너</h1>
+    <p>시편 23편 · 요한복음 1장 · 구약 39권 마스터!</p>
+  </header>
+
+  <main>
+    <div id="home-screen" class="screen active">
+      <div class="section-title">퀴즈 세트를 선택하세요</div>
+      <div class="set-list">
+        <button type="button" class="set-btn" data-set="1">
+          <div class="set-btn-left">
+            <div class="set-num">1</div>
+            <div class="set-info">
+              <strong>1세트 · 20문제</strong>
+              <span>시편 23편 · 벧전 · 막 · 골 · 요 · 엡 · 빌 빈칸</span>
+            </div>
+          </div>
+          <span class="set-arrow">풀기 →</span>
+        </button>
+
+        <button type="button" class="set-btn" data-set="2">
+          <div class="set-btn-left">
+            <div class="set-num">2</div>
+            <div class="set-info">
+              <strong>2세트 · 20문제</strong>
+              <span>핵심 단어 뜻 & 말씀 이어가기 & 교리</span>
+            </div>
+          </div>
+          <span class="set-arrow">풀기 →</span>
+        </button>
+
+        <button type="button" class="set-btn" data-set="3">
+          <div class="set-btn-left">
+            <div class="set-num">3</div>
+            <div class="set-info">
+              <strong>3세트 · 20문제</strong>
+              <span>구약성경 39권 약자 & 순서 배열 · 종합</span>
+            </div>
+          </div>
+          <span class="set-arrow">풀기 →</span>
+        </button>
+      </div>
+
+      <div class="notice-box">
+        각 세트는 <strong>20문제</strong>이며, 문제를 모두 푼 뒤<br>
+        <strong>점수와 정답 확인</strong> 및 <strong>틀린 문제 다시 풀기</strong>가 가능해요!
+      </div>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+      <div class="quiz-top">
+        <span class="quiz-tag" id="current-set-label">1세트</span>
+        <span id="question-counter">1 / 20</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-type" id="q-type">Q1. 성구 빈칸</div>
+        <div class="q-text" id="q-text">문제가 표시됩니다.</div>
+      </div>
+
+      <div class="options-list" id="options-list"></div>
+
+      <div class="nav-btns">
+        <button type="button" class="btn btn-prev" id="prev-btn">이전</button>
+        <button type="button" class="btn btn-next" id="next-btn" disabled>다음 문제</button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+      <div class="score-card">
+        <div class="score-label" id="result-set-info">1세트 결과</div>
+        <div class="score-big" id="result-score">100점</div>
+        <div class="score-sub" id="result-detail">총 20문제 중 20문제를 맞혔어요!</div>
+      </div>
+
+      <div class="action-group">
+        <button type="button" class="btn-retry" id="retry-wrong-btn" style="display:none;">
+          🔄 틀린 문제만 다시 풀기
+        </button>
+        <button type="button" class="btn-home" id="go-home-btn">다른 세트 선택하기</button>
+      </div>
+
+      <div class="review-title">📋 문항별 정답 및 오답 확인</div>
+      <div class="review-list" id="review-list"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const quizData = {
+    1: [
+      { type: "성구 빈칸", q: "시편 23편 1-2절: 여호와는 나의 목자시니 내게 (   )이 없으리로다 그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다", options: ["부족함", "두려움", "걱정", "슬픔"], answer: 0 },
+      { type: "성구 빈칸", q: "시편 23편 3절: 내 영혼을 (   ) 자기 이름을 위하여 의의 길로 인도하시는도다", options: ["소생시키시고", "기쁘게 하시고", "보호하시고", "치료하시고"], answer: 0 },
+      { type: "성구 빈칸", q: "시편 23편 4절: 내가 사망의 음침한 골짜기로 다닐지라도 해를 (   ) 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다", options: ["두려워하지", "걱정하지", "생각하지", "만나지"], answer: 0 },
+      { type: "성구 빈칸", q: "시편 23편 5절: 주께서 내 원수의 목전에서 내게 상을 차려주시고 기름을 내 머리에 부으셨으니 내 (   )이 넘치나이다", options: ["잔", "복", "기쁨", "은혜"], answer: 0 },
+      { type: "성구 빈칸", q: "시편 23편 6절: 내 평생에 (   )과 인자하심이 반드시 나를 따르리니 내가 여호와의 집에 영원히 살리로다", options: ["선하심", "거룩함", "사랑함", "의로움"], answer: 0 },
+      { type: "성구 빈칸", q: "베드로전서 5장 7절: 너희 (   )를 다 주께 맡기라 이는 그가 너희를 돌보심이라", options: ["염려", "죄짐", "슬픔", "소원"], answer: 0 },
+      { type: "성구 빈칸", q: "마가복음 16장 15절: 또 이르시되 너희는 온 천하에 다니며 만민에게 (   )을 전파하라", options: ["복음", "사랑", "평화", "진리"], answer: 0 },
+      { type: "성구 빈칸", q: "베드로전서 1장 25절: 오직 주의 말씀은 (   ) 있도다...", options: ["세세토록", "영원히", "항상", "분명히"], answer: 0 },
+      { type: "성구 빈칸", q: "빌립보서 4장 4절(본문): (   ) 기도하라 범사에 감사하라 이것이 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라", options: ["쉬지 말고", "기쁨으로", "간절하게", "마음 다해"], answer: 0 },
+      { type: "성구 빈칸", q: "골로새서 3장 23절: 무슨 일을 하든지 (   ) 주께 하듯 하고 사람에게 하듯 하지 말라", options: ["마음을 다하여", "힘을 다하여", "정성을 다해", "기쁨을 다해"], answer: 0 },
+      { type: "성구 빈칸", q: "요한복음 1장 1절: 태초에 (   )이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라", options: ["말씀", "빛", "생명", "은혜"], answer: 0 },
+      { type: "성구 빈칸", q: "요한복음 1장 2절: 그가 태초에 (   )과 함께 계셨고", options: ["하나님", "천사", "세상", "사람"], answer: 0 },
+      { type: "성구 빈칸", q: "요한복음 1장 3절: 만물이 그로 말미암아 지은 바 되었으니 지은 것이 하나도 (   ) 없이는 된 것이 없느니라", options: ["그가", "말씀", "사랑", "능력"], answer: 0 },
+      { type: "성구 빈칸", q: "에베소서 4장 32절: 서로 친절하게 하며 불쌍히 여기며 서로 용서하기를 하나님이 그리스도 안에서 너희를 (   )과 같이 하라", options: ["용서하심", "사랑하심", "인도하심", "구원하심"], answer: 0 },
+      { type: "성구 빈칸", q: "빌립보서 2장 14절: 모든 일을 (   )과 시비가 없이 하라", options: ["원망", "불평", "다툼", "거짓"], answer: 0 },
+      { type: "장절 찾기", q: "“너희 염려를 다 주께 맡기라 이는 그가 너희를 돌보심이라”는 어느 말씀인가요?", options: ["베드로전서 5장 7절", "베드로전서 1장 25절", "빌립보서 2장 14절", "골로새서 3장 23절"], answer: 0 },
+      { type: "장절 찾기", q: "“또 이르시되 너희는 온 천하에 다니며 만민에게 복음을 전파하라”는 어느 말씀인가요?", options: ["마가복음 16장 15절", "요한복음 1장 1절", "에베소서 4장 32절", "시편 23편 6절"], answer: 0 },
+      { type: "장절 찾기", q: "“무슨 일을 하든지 마음을 다하여 주께 하듯 하고 사람에게 하듯 하지 말라”는 어느 말씀인가요?", options: ["골로새서 3장 23절", "빌립보서 4장 4절", "에베소서 4장 32절", "빌립보서 2장 14절"], answer: 0 },
+      { type: "장절 찾기", q: "“태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라”는 어느 말씀인가요?", options: ["요한복음 1장 1절", "요한복음 1장 2절", "요한복음 1장 3절", "마가복음 16장 15절"], answer: 0 },
+      { type: "장절 찾기", q: "“모든 일을 원망과 시비가 없이 하라”는 어느 말씀인가요?", options: ["빌립보서 2장 14절", "빌립보서 4장 4절", "골로새서 3장 23절", "베드로전서 5장 7절"], answer: 0 }
+    ],
+    2: [
+      { type: "단어 뜻", q: "시편 23편 1절의 ‘내게 부족함이 없으리로다’는 무슨 뜻인가요?", options: ["내게 필요한 것이 다 있다", "내게 친구가 아주 많다", "내가 세상의 왕이 된다", "내게 걱정이 하나도 없다"], answer: 0 },
+      { type: "단어 뜻", q: "시편 23편 3절의 ‘소생시키다’는 무슨 뜻인가요?", options: ["새롭게 하다", "크게 칭찬하다", "높이 세우다", "멀리 보내다"], answer: 0 },
+      { type: "단어 뜻", q: "시편 23편 3절의 ‘의의 길’은 무슨 뜻인가요?", options: ["하나님이 올바르다고 하신 일을 하는 것", "사람들이 많이 걸어가는 넓은 길", "천국으로 올라가는 계단", "부자가 되는 지름길"], answer: 0 },
+      { type: "단어 뜻", q: "시편 23편 4절의 ‘해를 두려워 하지 않다’는 무슨 뜻인가요?", options: ["겁내지 않다", "아무것도 보지 않다", "혼자서 싸우다", "빨리 도망치다"], answer: 0 },
+      { type: "단어 뜻", q: "시편 23편 4절의 ‘지팡이와 막대기’는 무엇을 뜻하나요?", options: ["하나님이 나를 돌보시고 지키심을 기억나게 하는 것", "목자가 멀리 던지는 무기", "양 떼를 세는 숫자 막대", "길을 짚고 가는 나무 지팡이"], answer: 0 },
+      { type: "단어 뜻", q: "마가복음 16장 15절의 ‘복음(기쁜 소식)’은 무슨 뜻인가요?", options: ["예수 그리스도에 대한 기쁜 소식, 즉 예수님이 우리 죄를 대신하여 죽으시고 다시 살아나셨다는 기쁜 소식", "오늘 날씨가 맑고 좋다는 소식", "이스라엘 백성이 전쟁에서 이겼다는 소식", "우리 가족이 큰 상을 받게 되었다는 소식"], answer: 0 },
+      { type: "단어 뜻", q: "베드로전서 1장 25절의 ‘세세토록 있도다’는 무슨 뜻인가요?", options: ["오래가다, 없어지지 않다", "조용히 숨어 있다", "빠르게 변하다", "크게 울려 퍼지다"], answer: 0 },
+      { type: "단어 뜻", q: "본문의 ‘쉬지 말고’는 무슨 뜻인가요?", options: ["항상, 계속", "잠도 자지 않고", "일주일에 한 번", "어려울 때만"], answer: 0 },
+      { type: "단어 뜻", q: "본문의 ‘하나님의 뜻’은 무슨 뜻인가요?", options: ["하나님이 원하시는 것", "하늘의 날씨 변화", "성경의 어려운 글자", "천사들의 노래"], answer: 0 },
+      { type: "단어 뜻", q: "골로새서 3장 23절의 ‘마음을 다하여’는 무슨 뜻인가요?", options: ["즐겁고 힘차게", "조용하고 조심스럽게", "슬프고 안타깝게", "천천히 생각하며"], answer: 0 },
+      { type: "단어 뜻", q: "빌립보서 2장 14절의 ‘원망’은 무슨 뜻인가요?", options: ["투덜거리거나 칭얼대며 불평하는 것", "다른 사람을 칭찬하는 것", "큰 소리로 웃는 것", "조용히 기도하는 것"], answer: 0 },
+      { type: "단어 뜻", q: "빌립보서 2장 14절의 ‘시비’는 무슨 뜻인가요?", options: ["잘했는지 잘못했는지 다투는 일", "서로 양보하고 돕는 일", "함께 찬양하며 기뻐하는 일", "약속을 잘 지키는 일"], answer: 0 },
+      { type: "말씀 이어가기", q: "“여호와는 나의 목자시니 내게 부족함이 없으리로다...” 다음으로 이어질 말씀은?", options: ["그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다", "내 영혼을 소생시키시고 자기 이름을 위하여 의의 길로 인도하시는도다", "내 평생에 선하심과 인자하심이 반드시 나를 따르리니", "주께서 내 원수의 목전에서 내게 상을 차려주시고"], answer: 0 },
+      { type: "말씀 이어가기", q: "“내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은...” 다음으로 이어질 말씀은?", options: ["주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다", "내가 여호와의 집에 영원히 살리로다", "기름을 내 머리에 부으셨으니 내 잔이 넘치나이다", "너희 염려를 다 주께 맡기라 이는 그가 너희를 돌보심이라"], answer: 0 },
+      { type: "말씀 이어가기", q: "“내 평생에 선하심과 인자하심이 반드시 나를 따르리니...” 다음으로 이어질 말씀은?", options: ["내가 여호와의 집에 영원히 살리로다", "내 잔이 넘치나이다", "쉴 만한 물 가로 인도하시는도다", "주의 지팡이와 막대기가 나를 안위하시나이다"], answer: 0 },
+      { type: "말씀 이어가기", q: "“무슨 일을 하든지 마음을 다하여 주께 하듯 하고...” 다음으로 이어질 말씀은?", options: ["사람에게 하듯 하지 말라", "범사에 감사하라", "만민에게 복음을 전파하라", "원망과 시비가 없이 하라"], answer: 0 },
+      { type: "말씀 이어가기", q: "“만물이 그로 말미암아 지은 바 되었으니...” 다음으로 이어질 말씀은?", options: ["지은 것이 하나도 그가 없이는 된 것이 없느니라", "이 말씀이 하나님과 함께 계셨으니", "그가 태초에 하나님과 함께 계셨고", "이 말씀은 곧 하나님이시니라"], answer: 0 },
+      { type: "말씀 이어가기", q: "“서로 친절하게 하며 불쌍히 여기며 서로 용서하기를...” 다음으로 이어질 말씀은?", options: ["하나님이 그리스도 안에서 너희를 용서하심과 같이 하라", "모든 일을 원망과 시비가 없이 하라", "너희를 향하신 하나님의 뜻이니라", "주께 하듯 하고 사람에게 하듯 하지 말라"], answer: 0 },
+      { type: "교리 핵심", q: "요한복음 1장 1-2절을 통해 ‘성경은 예수님이 하나님이라고 말해요’의 설명으로 바른 것은?", options: ["예수님은 처음부터 하나님과 함께 계셨어요. 하나님이 이 세상을 창조하실 때도 함께 계셨어요.", "예수님은 세상이 만들어진 뒤에 처음 태어나셨어요.", "예수님은 천사들 중 가장 높은 천사예요.", "예수님은 구약 시대가 끝난 뒤에 처음 생기셨어요."], answer: 0 },
+      { type: "교리 핵심", q: "요한복음 1장 3절을 통해 ‘성경은 예수님을 창조주라고 말해요’의 설명으로 바른 것은?", options: ["예수님은 하나님과 함께 세상을 만드셨어요.", "예수님은 세상의 물건들을 고치기만 하셨어요.", "예수님은 사람들에게만 말씀을 가르치셨어요.", "예수님은 천사들에게 세상을 만들라고 시키셨어요."], answer: 0 }
+    ],
+    3: [
+      { type: "성경 개요", q: "성경을 크게 두 부분으로 나누면 무엇과 무엇인가요?", options: ["신약, 구약", "시편, 잠언", "창세기, 계시록", "율법서, 역사서"], answer: 0 },
+      { type: "성경 개요", q: "구약성경과 신약성경의 권수를 모두 합하면 성경은 모두 몇 권인가요?", options: ["66권 (구약 39권 + 신약 27권)", "60권 (구약 35권 + 신약 25권)", "70권 (구약 40권 + 신약 30권)", "64권 (구약 37권 + 신약 27권)"], answer: 0 },
+      { type: "성경 개요", q: "구약에서 하나님이 하신 약속은 무엇인가요?", options: ["구세주를 보내주시겠다는 약속", "모든 사람을 부자로 만들어 주시겠다는 약속", "전쟁이 전혀 없게 하시겠다는 약속", "성전을 금으로 지어주시겠다는 약속"], answer: 0 },
+      { type: "성경 개요", q: "신약성경에서 하나님이 하신 말씀은 무엇인가요?", options: ["예수님이 세상에 오셔서 죽으시고 부활하셨다. 그리고 구주이시다", "구약의 율법만 열심히 지키면 된다", "예수님은 앞으로 100년 뒤에 오실 것이다", "이스라엘 나라만 구원을 받는다"], answer: 0 },
+      { type: "구약 약자", q: "다음 중 구약성경 이름과 약자가 잘못 짝지어진 것은 무엇인가요?", options: ["사사기 (사)", "사무엘상 (삼상)", "예레미야 애가 (애)", "오바댜 (옵)"], answer: 0 },
+      { type: "구약 약자", q: "다음 구약성경 중 약자가 올바르게 연결된 것은 무엇인가요?", options: ["이사야 - (사)", "예레미야 - (예)", "에스더 - (에스)", "하박국 - (하)"], answer: 0 },
+      { type: "구약 약자", q: "구약성경 ‘역대상’, ‘역대하’, ‘열왕기상’, ‘열왕기하’의 약자가 순서대로 바르게 짝지어진 것은?", options: ["대상, 대하, 왕상, 왕하", "역상, 역하, 열상, 열하", "대1, 대2, 왕1, 왕2", "역1, 역2, 열1, 열2"], answer: 0 },
+      { type: "구약 순서", q: "구약성경 목록에서 ‘민수기’ 바로 다음에 나오는 성경은 무엇인가요?", options: ["신명기", "레위기", "여호수아", "출애굽기"], answer: 0 },
+      { type: "구약 순서", q: "구약성경 목록 순서대로 바르게 나열된 것은 무엇인가요?", options: ["여호수아 → 사사기 → 룻기 → 사무엘상", "여호수아 → 룻기 → 사사기 → 사무엘상", "사사기 → 여호수아 → 사무엘상 → 룻기", "룻기 → 사사기 → 여호수아 → 사무엘상"], answer: 0 },
+      { type: "구약 순서", q: "구약성경 목록에서 ‘에스라’와 ‘에스더’ 사이에 있는 성경은 무엇인가요?", options: ["느헤미야", "욥기", "역대하", "시편"], answer: 0 },
+      { type: "구약 순서", q: "구약성경 목록 순서대로 바르게 나열된 것은 무엇인가요?", options: ["욥기 → 시편 → 잠언 → 전도서 → 아가", "시편 → 욥기 → 잠언 → 아가 → 전도서", "잠언 → 시편 → 전도서 → 욥기 → 아가", "욥기 → 잠언 → 시편 → 전도서 → 아가"], answer: 0 },
+      { type: "구약 순서", q: "구약성경 목록에서 ‘에스겔’ 바로 다음에 나오는 성경은 무엇인가요?", options: ["다니엘", "예레미야 애가", "호세아", "이사야"], answer: 0 },
+      { type: "구약 순서", q: "구약성경 소선지서 목록 중 순서대로 바르게 나열된 것은 무엇인가요?", options: ["호세아 → 요엘 → 아모스 → 오바댜 → 요나", "요엘 → 호세아 → 오바댜 → 아모스 → 요나", "아모스 → 요엘 → 호세아 → 요나 → 오바댜", "요나 → 오바댜 → 아모스 → 요엘 → 호세아"], answer: 0 },
+      { type: "구약 순서", q: "구약성경의 가장 마지막 네 권이 순서대로 바르게 나열된 것은 무엇인가요?", options: ["스바냐 → 학개 → 스가랴 → 말라기", "하박국 → 스가랴 → 학개 → 말라기", "학개 → 스바냐 → 말라기 → 스가랴", "스가랴 → 학개 → 스바냐 → 말라기"], answer: 0 },
+      { type: "종합 실전", q: "요한복음 1장 2절의 “그[예수 그리스도]가 태초에 하나님과 함께 계셨고”에서 ‘그’는 누구를 가리키나요?", options: ["예수 그리스도", "세례 요한", "다윗 왕", "사도 베드로"], answer: 0 },
+      { type: "종합 실전", q: "시편 23편 전체에서 다윗이 고백한 나의 목자는 누구이신가요?", options: ["여호와 하나님", "사무엘 선지자", "사울 왕", "천사장"], answer: 0 },
+      { type: "종합 실전", q: "우리가 다른 사람을 용서해야 하는 기준은 무엇인가요? (에베소서 4장 32절)", options: ["하나님이 그리스도 안에서 우리를 용서하심과 같이", "상대방이 먼저 사과하는 만큼만", "내가 기분이 좋을 때만", "친한 친구들끼리만"], answer: 0 },
+      { type: "종합 실전", q: "구약성경 ‘미가 → 나훔 → 하박국’의 약자가 순서대로 바르게 짝지어진 것은?", options: ["미, 나, 합", "미, 나훔, 하", "미가, 나, 합", "미, 나, 하박"], answer: 0 },
+      { type: "종합 실전", q: "빌립보서 4장 4절(본문)에서 그리스도 예수 안에서 우리를 향하신 하나님의 뜻 세 가지에 포함되지 않는 것은?", options: ["부자가 되어라", "쉬지 말고 기도하라", "범사에 감사하라", "그리스도 예수 안에서 행하라"], answer: 0 },
+      { type: "종합 실전", q: "2026-27 Awana Bible Quiz 윙러너 말씀을 암송하는 우리의 바른 자세는 무엇인가요?", options: ["말씀의 뜻을 깨닫고, 마음을 다하여 주께 하듯 즐겁고 힘차게 순종한다", "원망과 시비를 하며 억지로 외운다", "말씀을 잊어버려도 상관없다고 생각한다", "나만 알고 만민에게 복음을 전하지 않는다"], answer: 0 }
+    ]
+  };
+
+  let currentSet = 1;
+  let activeQuestions = [];
+  let isRetryMode = false;
+  let currentIndex = 0;
+  let userAnswers = [];
+  let lastWrongQuestions = [];
+
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function prepareQuestions(rawList) {
+    return rawList.map(function(item) {
+      const indexedOptions = item.options.map(function(opt, idx) {
+        return { text: opt, isCorrect: idx === item.answer };
+      });
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = indexedOptions[i];
+        indexedOptions[i] = indexedOptions[j];
+        indexedOptions[j] = temp;
+      }
+      return {
+        type: item.type,
+        q: item.q,
+        options: indexedOptions.map(function(o) { return o.text; }),
+        answer: indexedOptions.findIndex(function(o) { return o.isCorrect; })
+      };
+    });
+  }
+
+  function startQuiz(setNumber) {
+    currentSet = setNumber;
+    isRetryMode = false;
+    activeQuestions = prepareQuestions(quizData[setNumber]);
+    currentIndex = 0;
+    userAnswers = new Array(activeQuestions.length).fill(null);
+
+    const tagEl = document.getElementById('current-set-label');
+    tagEl.textContent = currentSet + '세트';
+    tagEl.classList.remove('retry-mode');
+
+    showScreen('quiz-screen');
+    renderQuestion();
+  }
+
+  function startWrongQuiz() {
+    if (lastWrongQuestions.length === 0) return;
+    isRetryMode = true;
+    activeQuestions = prepareQuestions(lastWrongQuestions);
+    currentIndex = 0;
+    userAnswers = new Array(activeQuestions.length).fill(null);
+
+    const tagEl = document.getElementById('current-set-label');
+    tagEl.textContent = currentSet + '세트 · 오답 다시 풀기';
+    tagEl.classList.add('retry-mode');
+
+    showScreen('quiz-screen');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const item = activeQuestions[currentIndex];
+    const total = activeQuestions.length;
+
+    document.getElementById('question-counter').textContent = (currentIndex + 1) + ' / ' + total;
+    document.getElementById('progress-fill').style.width = (((currentIndex + 1) / total) * 100) + '%';
+    document.getElementById('q-type').textContent = 'Q' + (currentIndex + 1) + '. ' + item.type;
+    document.getElementById('q-text').textContent = item.q;
+
+    const optionsList = document.getElementById('options-list');
+    optionsList.innerHTML = '';
+
+    item.options.forEach(function(opt, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn' + (userAnswers[currentIndex] === idx ? ' selected' : '');
+
+      const circle = document.createElement('span');
+      circle.className = 'opt-circle';
+      circle.textContent = idx + 1;
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = opt;
+
+      btn.appendChild(circle);
+      btn.appendChild(textSpan);
+      btn.addEventListener('click', function() {
+        selectOption(idx);
+      });
+      optionsList.appendChild(btn);
+    });
+
+    document.getElementById('prev-btn').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.disabled = userAnswers[currentIndex] === null;
+    nextBtn.textContent = currentIndex === total - 1 ? '결과 확인하기' : '다음 문제';
+  }
+
+  function selectOption(optionIdx) {
+    userAnswers[currentIndex] = optionIdx;
+    renderQuestion();
+  }
+
+  function prevQuestion() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion();
+    }
+  }
+
+  function nextQuestion() {
+    if (currentIndex < activeQuestions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    let correctCount = 0;
+    lastWrongQuestions = [];
+
+    const reviewList = document.getElementById('review-list');
+    reviewList.innerHTML = '';
+
+    activeQuestions.forEach(function(item, idx) {
+      const userAns = userAnswers[idx];
+      const isCorrect = userAns === item.answer;
+      if (isCorrect) {
+        correctCount++;
+      } else {
+        lastWrongQuestions.push(item);
+      }
+
+      const div = document.createElement('div');
+      div.className = 'review-item ' + (isCorrect ? 'is-correct' : 'is-wrong');
+
+      const header = document.createElement('div');
+      header.className = 'review-header';
+      header.innerHTML = '<span>문제 ' + (idx + 1) + ' · ' + item.type + '</span>' +
+        '<span class="' + (isCorrect ? 'badge-ok' : 'badge-no') + '">' + (isCorrect ? '⭕ 정답' : '❌ 오답') + '</span>';
+
+      const qDiv = document.createElement('div');
+      qDiv.className = 'review-q';
+      qDiv.textContent = item.q;
+
+      const ansDiv = document.createElement('div');
+      ansDiv.className = 'review-ans';
+
+      const myP = document.createElement('p');
+      myP.innerHTML = '내가 고른 답: <strong>' + (userAns !== null ? item.options[userAns] : '미선택') + '</strong>';
+      ansDiv.appendChild(myP);
+
+      if (!isCorrect) {
+        const correctP = document.createElement('p');
+        correctP.style.color = '#16a34a';
+        correctP.innerHTML = '정답: <strong>' + item.options[item.answer] + '</strong>';
+        ansDiv.appendChild(correctP);
+      }
+
+      div.appendChild(header);
+      div.appendChild(qDiv);
+      div.appendChild(ansDiv);
+      reviewList.appendChild(div);
+    });
+
+    const total = activeQuestions.length;
+    const score = Math.round((correctCount / total) * 100);
+
+    document.getElementById('result-set-info').textContent = isRetryMode
+      ? currentSet + '세트 · 오답 다시 풀기 결과'
+      : currentSet + '세트 결과';
+    document.getElementById('result-score').textContent = score + '점';
+    document.getElementById('result-detail').textContent = '총 ' + total + '문제 중 ' + correctCount + '문제를 맞혔어요!';
+
+    const retryBtn = document.getElementById('retry-wrong-btn');
+    if (lastWrongQuestions.length > 0) {
+      retryBtn.style.display = 'block';
+      retryBtn.textContent = '🔄 틀린 문제만 다시 풀기 (' + lastWrongQuestions.length + '문제)';
+    } else {
+      retryBtn.style.display = 'none';
+    }
+
+    showScreen('result-screen');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.set-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const setNum = parseInt(this.getAttribute('data-set'), 10);
+        startQuiz(setNum);
+      });
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', prevQuestion);
+    document.getElementById('next-btn').addEventListener('click', nextQuestion);
+    document.getElementById('retry-wrong-btn').addEventListener('click', startWrongQuiz);
+    document.getElementById('go-home-btn').addEventListener('click', function() {
+      showScreen('home-screen');
+    });
+  });
+</script>
+
+</body>
+</html>
